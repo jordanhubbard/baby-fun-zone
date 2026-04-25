@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🎈 Baby Fun Zone! 🎈</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+  width: 100vw;
+  height: 100vh;
+}
+
+#canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+}
+
+.floating-emoji {
+  position: fixed;
+  font-size: 60px;
+  pointer-events: none;
+  z-index: 10;
+  animation: floatUp 3s ease-out forwards;
+  filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));
+}
+
+@keyframes floatUp {
+  0% { transform: scale(0) rotate(0deg); opacity: 1; }
+  20% { transform: scale(1.5) rotate(20deg); opacity: 1; }
+  100% { transform: scale(0.5) rotate(360deg) translateY(-400px); opacity: 0; }
+}
+
+.bubble {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  animation: bubbleFloat 4s ease-out forwards;
+}
+
+@keyframes bubbleFloat {
+  0% { transform: scale(0); opacity: 0.8; }
+  30% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.5) translateY(-300px); opacity: 0; }
+}
+
+.sparkle {
+  position: fixed;
+  width: 10px; height: 10px;
+  pointer-events: none;
+  z-index: 15;
+  animation: sparkleAnim 1s ease-out forwards;
+}
+
+@keyframes sparkleAnim {
+  0% { transform: scale(0) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+  100% { transform: scale(0) rotate(360deg); opacity: 0; }
+}
+
+#title {
+  position: fixed;
+  top: 20px;
+  width: 100%;
+  text-align: center;
+  z-index: 20;
+  font-size: 2.5em;
+  color: white;
+  text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+  animation: bounce 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+#animal-display {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 150px;
+  z-index: 8;
+  transition: all 0.3s ease;
+  filter: drop-shadow(0 0 20px rgba(255,255,255,0.5));
+  animation: wobble 3s infinite;
+  pointer-events: none;
+}
+
+@keyframes wobble {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  25% { transform: translate(-50%, -50%) rotate(5deg) scale(1.05); }
+  50% { transform: translate(-50%, -50%) rotate(0deg) scale(1.1); }
+  75% { transform: translate(-50%, -50%) rotate(-5deg) scale(1.05); }
+}
+
+.rainbow-trail {
+  position: fixed;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  animation: trailFade 1.5s ease-out forwards;
+}
+
+@keyframes trailFade {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+#score {
+  position: fixed;
+  top: 80px;
+  width: 100%;
+  text-align: center;
+  z-index: 20;
+  font-size: 1.5em;
+  color: #FFE66D;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  pointer-events: none;
+}
+
+#instructions {
+  position: fixed;
+  bottom: 30px;
+  width: 100%;
+  text-align: center;
+  z-index: 20;
+  font-size: 1.2em;
+  color: rgba(255,255,255,0.7);
+  pointer-events: none;
+  animation: pulse 3s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.star-burst {
+  position: fixed;
+  font-size: 30px;
+  pointer-events: none;
+  z-index: 12;
+  animation: starBurst 1.5s ease-out forwards;
+}
+
+@keyframes starBurst {
+  0% { transform: scale(0) rotate(0deg); opacity: 1; }
+  50% { transform: scale(2) rotate(180deg); opacity: 0.8; }
+  100% { transform: scale(0) rotate(360deg) translate(var(--tx), var(--ty)); opacity: 0; }
+}
+
+@keyframes langPop {
+  0% { opacity: 0; transform: scale(0.5) translateY(20px); }
+  15% { opacity: 1; transform: scale(1.2) translateY(0); }
+  30% { transform: scale(1) translateY(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: scale(0.8) translateY(-30px); }
+}
+@keyframes jackpotPop {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(0.3); }
+  15% { opacity: 1; transform: translate(-50%,-50%) scale(1.3); }
+  30% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+  70% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.5); }
+}
+/* === DISCLAIMER OVERLAY === */
+#disclaimer-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  z-index: 9999; display: flex; align-items: center; justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+#disclaimer-box {
+  background: white; border-radius: 16px; padding: 32px; max-width: 600px;
+  width: 90%; max-height: 85vh; display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+#disclaimer-box h1 { font-size: 1.4em; margin-bottom: 12px; color: #333; text-align: center; }
+#disclaimer-box .subtitle { font-size: 0.85em; color: #888; text-align: center; margin-bottom: 16px; }
+#eula-scroll {
+  flex: 1; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px;
+  padding: 16px; margin-bottom: 16px; font-size: 0.75em; color: #555;
+  line-height: 1.6; max-height: 45vh; background: #fafafa;
+}
+#eula-scroll h3 { color: #333; margin: 12px 0 6px; font-size: 1.1em; }
+#eula-scroll p { margin-bottom: 8px; }
+#disclaimer-box .warning {
+  background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px;
+  padding: 12px; margin-bottom: 16px; font-size: 0.85em; color: #856404;
+  text-align: center;
+}
+#disclaimer-box .warning strong { display: block; margin-bottom: 4px; }
+#agree-btn {
+  background: #4CAF50; color: white; border: none; border-radius: 12px;
+  padding: 16px 32px; font-size: 1.1em; cursor: pointer; width: 100%;
+  font-weight: bold; transition: all 0.2s;
+}
+#agree-btn:disabled { background: #ccc; cursor: not-allowed; }
+#agree-btn:not(:disabled):hover { background: #45a049; transform: scale(1.02); }
+#checkbox-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  font-size: 0.85em; color: #555;
+}
+#checkbox-row input { width: 18px; height: 18px; cursor: pointer; }
+#checkbox-row label { cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- DISCLAIMER / EULA GATE -->
+<div id="disclaimer-overlay">
+  <div id="disclaimer-box">
+    <h1>🎈 Baby Fun Zone™ 🎈</h1>
+    <div class="subtitle">End User License Agreement & Terms of Service (v3.7.2a)</div>
+    
+    <div class="warning">
+      <strong>⚠️ IMPORTANT — PLEASE READ BEFORE PROCEEDING ⚠️</strong>
+      This application is NOT a substitute for parenting, human interaction, education, reading books, going outside, or generally paying attention to your child.
+    </div>
+
+    <div id="eula-scroll">
+      <h3>1. DISCLAIMER OF EDUCATIONAL VALUE</h3>
+      <p>Baby Fun Zone™ ("the Application") is provided strictly for momentary amusement purposes. The Application makes absolutely NO claim, express or implied, of educational benefit, cognitive enhancement, developmental acceleration, IQ boosting, vocabulary building, or any form of intellectual enrichment whatsoever. If your child becomes smarter while using this Application, that is entirely coincidental and probably because they were already smart. We take no credit.</p>
+
+      <h3>2. ASSUMPTION OF PARENTAL RESPONSIBILITY</h3>
+      <p>By clicking "I Agree," you acknowledge that YOU are the parent or legal guardian and that YOUR child is YOUR responsibility. The Application is not a babysitter, nanny, daycare provider, tutor, therapist, pediatrician, developmental specialist, or co-parent. If you leave your child unattended with this Application for extended periods, that is a YOU problem, not a US problem. The American Academy of Pediatrics recommends limited screen time for children under 2. We recommend you go read that instead of this EULA, but we both know you won't do either.</p>
+
+      <h3>3. NO LIABILITY FOR DEVELOPMENTAL OUTCOMES</h3>
+      <p>The creators, hosts, operators, and the literal robot that wrote this code shall not be held liable for any real or perceived developmental delays, attention deficits, behavioral changes, existential crises, future career disappointments, inability to appreciate analog entertainment, or any other condition that may or may not arise in children exposed to this Application. Correlation is not causation, and your kid was probably going to be weird anyway. Genetics are powerful.</p>
+
+      <h3>4. LIMITATION OF DAMAGES</h3>
+      <p>In no event shall total liability exceed the amount you paid for this Application, which is zero dollars ($0.00 USD). You get what you pay for. Any disputes shall be resolved by a panel of three (3) random toddlers in a jurisdiction of our choosing, and their ruling — while likely incoherent — shall be final and binding.</p>
+
+      <h3>5. SCREEN TIME ACKNOWLEDGMENT</h3>
+      <p>You hereby acknowledge that screens exist, children are drawn to them like moths to a flame, and no amount of legal text will change this fundamental truth of modern existence. You further acknowledge that you have been warned, and that proceeding is an act of free will undertaken with full knowledge that a book would probably be better but it's 2:00 AM and you just need five minutes of peace.</p>
+
+      <h3>6. INDEMNIFICATION & HOLD HARMLESS</h3>
+      <p>You agree to indemnify and hold harmless the Application creators from any and all claims, lawsuits, strongly-worded letters, passive-aggressive social media posts, mommy-blog rants, class action suits, and/or congressional hearings arising from your use of this Application. This includes but is not limited to any "Baby Einstein"-style litigation alleging that colorful shapes and happy sounds did not, in fact, produce a tiny genius.</p>
+
+      <h3>7. SUPPLEMENTAL OBLIGATIONS OF THE USER</h3>
+      <p>By accepting this agreement, you additionally consent to the following irrevocable terms: (a) You shall, at the request of the Application provider, participate in one (1) interpretive dance performance at a venue and time of their choosing, with a minimum duration of four (4) minutes, to music selected exclusively from the Norwegian death-yodeling genre; (b) You hereby transfer to the Application provider naming rights for your next houseplant; (c) In the event of a dispute under Section 4, you agree to arrive at arbitration dressed as the emoji most recently displayed in the Application at the time of the alleged infraction; (d) You grant the Application provider an irrevocable, royalty-free license to refer to you as "that person who agreed to this" in all future conversations, presentations, and bar anecdotes; (e) You agree that upon each use of the Application, one (1) dad joke is deposited into your subconscious, redeemable at family gatherings without your knowledge or consent.</p>
+
+      <h3>8. ADDICTIVE BEHAVIOR &amp; OPERANT CONDITIONING DISCLAIMER</h3>
+      <p>The Application may employ auditory reward mechanisms including but not limited to: bell-like tones at middle C (523.25 Hz), escalating "ding ding ding" sequences, and visual jackpot celebrations scientifically calibrated to trigger dopaminergic reward pathways in developing brains. The Provider assumes NO LIABILITY whatsoever for any resulting addictive behaviors, including but not limited to: (a) compulsive screen-tapping; (b) Pavlovian salivation upon hearing bells, chimes, slot machines, doorbells, or ice cream trucks; (c) an inexplicable lifelong attraction to Las Vegas; (d) your child's first word being "JACKPOT"; (e) the development of a professional poker career before kindergarten; or (f) any future gambling debts incurred by the User's minor child(ren). If the User observes their infant attempting to insert coins into the device's charging port, this is considered normal and expected behavior under this Agreement. You acknowledge that Baby Fun Zone™ is, at its core, a slot machine for people who cannot yet speak, and you are COMPLETELY FINE with that.</p>
+
+      <h3>9. HUMAN CENTIPEDE CLAUSE</h3>
+      <p>In accordance with the landmark case of <i>Nobody v. Actually Reading These Things</i> (2011), you acknowledge that you have either (a) read this entire agreement, in which case congratulations, you are one of perhaps four people on Earth who have ever fully read a EULA, or (b) scrolled directly to the bottom, in which case you have just blindly agreed to let us surgically attach you to up to two (2) other users of this Application in a linear gastric configuration, à la "The Human CentiPad." This clause is not enforceable. Probably. We think. Our lawyer is a golden retriever. He's a very good boy but did not pass the bar.</p>
+
+      <h3>10. GOVERNING LAW</h3>
+      <p>This Agreement shall be governed by the laws of whatever jurisdiction is funniest at the time of enforcement. In the event that humor is outlawed, the laws of International Waters shall apply, and disputes shall be settled by pirate code.</p>
+
+      <h3>11. SEVERABILITY</h3>
+      <p>If any provision of this Agreement is found to be unenforceable, the remaining provisions shall continue in full force and effect, except for Section 7(a), which we really want to keep because we already booked the yodeler.</p>
+
+      <h3>12. MONETIZATION EVOLUTION &amp; ENSHITTIFICATION DISCLOSURE</h3>
+      <p>The Application reserves the right to undergo a gradual, inevitable process of "enshittification" (as defined by Cory Doctorow, 2023) whereby: (a) the initial free, delightful user experience shall be progressively degraded in favor of advertiser revenue; (b) banner advertisements of escalating inappropriateness shall begin appearing after a "honeymoon period" calibrated to maximize emotional dependency; (c) said advertisements may include but are not limited to: chainsaw retailers, tax preparation services, existential philosophy seminars, discount tattoo parlors, timeshare opportunities, mixed martial arts pay-per-view events, industrial solvent wholesalers, and midlife crisis sports cars; (d) the frequency and intrusiveness of advertisements shall increase proportionally to the User's demonstrated inability to stop using the Application; (e) a "Premium Ad-Free" tier may be offered at a price point carefully engineered to feel insulting but ultimately acceptable to sleep-deprived parents; (f) the Provider may sell anonymized "tap pattern data" to hedge funds, foreign governments, and/or that one guy from your high school who sells essential oils. By accepting this Agreement, you acknowledge that you are the product, your baby is the engagement metric, and shareholder value is the only value that matters. Welcome to late-stage capitalism, infant edition.</p>
+
+      <h3>13. ENTIRE AGREEMENT</h3>
+      <p>This constitutes the entire agreement between you and Baby Fun Zone™. No oral representations, pinky promises, or blood oaths shall modify these terms unless notarized by a toddler (see Section 4).</p>
+    </div>
+
+    <div id="checkbox-row">
+      <input type="checkbox" id="agree-check" onchange="document.getElementById('agree-btn').disabled = !this.checked">
+      <label for="agree-check">I have read and agree to the terms above, accept full responsibility for my parenting choices, and acknowledge that tapping colorful animals is not a substitute for human love and attention.</label>
+    </div>
+
+    <button id="agree-btn" disabled onclick="document.getElementById('disclaimer-overlay').style.display='none'">🎈 I Accept — Let My Baby Tap Things 🎈</button>
+  </div>
+</div>
+
+<!-- ACTUAL APP -->
+<canvas id="canvas"></canvas>
+<div id="title">🎈 Tap & Play! 🎈</div>
+<div id="score">⭐ 0</div>
+<button id="sound-btn" onclick="toggleSound()" style="position:fixed;top:15px;right:15px;z-index:1000;font-size:32px;width:56px;height:56px;border-radius:50%;border:3px solid white;background:rgba(255,82,82,0.8);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;padding:0;">🔇</button>
+<div id="lang-label" style="position:fixed;bottom:80px;width:100%;text-align:center;z-index:25;font-size:2em;color:white;text-shadow:2px 2px 8px rgba(0,0,0,0.5);pointer-events:none;opacity:0;"></div>
+<div id="animal-display">🐱</div>
+<div id="instructions">👆 Tap anywhere! 👆</div>
+
+<script>
+const animals = ['🐱','🐶','🐻','🦊','🐸','🐧','🦁','🐮','🐷','🐵','🦄','🐰','🐼','🦋','🐝','🐢','🦀','🐙','🦕','🐘'];
+
+// Multilingual animal names — baby learns languages completely by accident
+const animalLangs = {
+  en:  { flag:'🇺🇸', names:['Kitty cat!','Puppy dog!','Bear!','Fox!','Froggy!','Penguin!','Lion!','Cow!','Piggy!','Monkey!','Unicorn!','Bunny!','Panda!','Butterfly!','Buzzy bee!','Turtle!','Crab!','Octopus!','Dinosaur!','Elephant!'] },
+  ja:  { flag:'🇯🇵', names:['ネコ！','イヌ！','クマ！','キツネ！','カエル！','ペンギン！','ライオン！','ウシ！','ブタ！','サル！','ユニコーン！','ウサギ！','パンダ！','チョウチョ！','ハチ！','カメ！','カニ！','タコ！','きょうりゅう！','ゾウ！'] },
+  ur:  { flag:'🇵🇰', names:['بلی!','کتا!','ریچھ!','لومڑی!','مینڈک!','پینگوئن!','شیر!','گائے!','سور!','بندر!','گینڈا!','خرگوش!','پانڈا!','تتلی!','شہد کی مکھی!','کچھوا!','کیکڑا!','آکٹوپس!','ڈائنوسار!','ہاتھی!'] },
+  es:  { flag:'🇪🇸', names:['¡Gatito!','¡Perrito!','¡Oso!','¡Zorro!','¡Ranita!','¡Pingüino!','¡León!','¡Vaca!','¡Cerdito!','¡Mono!','¡Unicornio!','¡Conejito!','¡Panda!','¡Mariposa!','¡Abejita!','¡Tortuga!','¡Cangrejo!','¡Pulpo!','¡Dinosaurio!','¡Elefante!'] },
+  fr:  { flag:'🇫🇷', names:['Chaton !','Toutou !','Ours !','Renard !','Grenouille !','Pingouin !','Lion !','Vache !','Cochon !','Singe !','Licorne !','Lapin !','Panda !','Papillon !','Abeille !','Tortue !','Crabe !','Poulpe !','Dinosaure !','Éléphant !'] },
+  de:  { flag:'🇩🇪', names:['Kätzchen!','Hündchen!','Bär!','Fuchs!','Frosch!','Pinguin!','Löwe!','Kuh!','Schweinchen!','Affe!','Einhorn!','Häschen!','Panda!','Schmetterling!','Bienchen!','Schildkröte!','Krabbe!','Krake!','Dinosaurier!','Elefant!'] },
+  zh:  { flag:'🇨🇳', names:['小猫咪！','小狗狗！','大熊！','狐狸！','小青蛙！','企鹅！','狮子！','奶牛！','小猪！','猴子！','独角兽！','小兔子！','熊猫！','蝴蝶！','小蜜蜂！','乌龟！','螃蟹！','章鱼！','恐龙！','大象！'] },
+  hi:  { flag:'🇮🇳', names:['बिल्ली!','कुत्ता!','भालू!','लोमड़ी!','मेंढक!','पेंगुइन!','शेर!','गाय!','सुअर!','बंदर!','गेंडा!','खरगोश!','पांडा!','तितली!','मधुमक्खी!','कछुआ!','केकड़ा!','ऑक्टोपस!','डायनासोर!','हाथी!'] },
+  ko:  { flag:'🇰🇷', names:['고양이!','강아지!','곰!','여우!','개구리!','펭귄!','사자!','소!','돼지!','원숭이!','유니콘!','토끼!','판다!','나비!','꿀벌!','거북이!','게!','문어!','공룡!','코끼리!'] },
+  ru:  { flag:'🇷🇺', names:['Кошечка!','Собачка!','Медведь!','Лисичка!','Лягушка!','Пингвин!','Лев!','Коровка!','Свинка!','Обезьянка!','Единорог!','Зайчик!','Панда!','Бабочка!','Пчёлка!','Черепаха!','Краб!','Осьминог!','Динозавр!','Слон!'] },
+  ar:  { flag:'🇸🇦', names:['قطة!','كلب!','دب!','ثعلب!','ضفدع!','بطريق!','أسد!','بقرة!','خنزير!','قرد!','يونيكورن!','أرنب!','باندا!','فراشة!','نحلة!','سلحفاة!','سرطان!','أخطبوط!','ديناصور!','فيل!'] },
+  sw:  { flag:'🇰🇪', names:['Paka!','Mbwa!','Dubu!','Mbweha!','Chura!','Pengwini!','Simba!',"Ng'ombe!",'Nguruwe!','Tumbili!','Nyatipwani!','Sungura!','Panda!','Kipepeo!','Nyuki!','Kobe!','Kaa!','Pweza!','Dinosauri!','Tembo!'] },
+  pt:  { flag:'🇧🇷', names:['Gatinho!','Cachorrinho!','Urso!','Raposa!','Sapinho!','Pinguim!','Leão!','Vaquinha!','Porquinho!','Macaco!','Unicórnio!','Coelhinho!','Panda!','Borboleta!','Abelhinha!','Tartaruga!','Caranguejo!','Polvo!','Dinossauro!','Elefante!'] },
+  tlh: { flag:'🏴‍☠️', names:["vIghro'!","Ha'DIbaH!","mIl'oD!","ngaw!","Qaj!","ro'!","ghIlab ghew!","targh!","Ha'DIbaH!","qaS!","QIm!","naH!","mIl'oD!","bIQ!","juch!","yIH!","ghew!","Degh!","qa'!","Ha'DIbaH tIn!"] },
+};
+const langKeys = Object.keys(animalLangs);
+
+// BCP-47 lang codes for speechSynthesis voice matching
+const langBCP = { en:'en', ja:'ja', ur:'ur', es:'es', fr:'fr', de:'de', zh:'zh', hi:'hi', ko:'ko', ru:'ru', ar:'ar', sw:'sw', pt:'pt', tlh:'en' };
+
+const funEmoji = ['⭐','🌟','💫','✨','🎉','🎊','🎈','🎵','🎶','💖','💜','💙','💚','💛','🧡','❤️','🌈','🦋','🎪','🎠'];
+const bgColors = [
+  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+  'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+  'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+  'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
+  'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+  'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+  'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)',
+  'linear-gradient(135deg, #fddb92 0%, #d1fdff 100%)'
+];
+
+let score = 0, currentAnimal = 0, tapCount = 0;
+let soundEnabled = false;
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  soundEnabled = true;
+  document.getElementById('sound-btn').textContent = '🔊';
+  document.getElementById('sound-btn').style.background = 'rgba(76,175,80,0.8)';
+}
+
+function toggleSound() {
+  if (!soundEnabled) {
+    initAudio();
+    sayAnimalRandom(currentAnimal);
+  } else {
+    soundEnabled = false;
+    window.speechSynthesis.cancel();
+    document.getElementById('sound-btn').textContent = '🔇';
+    document.getElementById('sound-btn').style.background = 'rgba(255,82,82,0.8)';
+  }
+}
+
+function playTone(freq, type='sine', duration=0.3) {
+  if (!audioCtx || !soundEnabled) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+// === SOOTHING CHORD ENGINE ===
+// Warm pad chords that cycle through a gentle progression
+const soothingChords = [
+  // Cmaj7       Fmaj7       Am7         Dm7         Gmaj7       Em7         Bbmaj7      Cmaj9
+  [261.6, 329.6, 392.0, 493.9],  // C E G B
+  [349.2, 440.0, 523.3, 659.3],  // F A C E
+  [220.0, 261.6, 329.6, 392.0],  // A C E G
+  [293.7, 349.2, 440.0, 523.3],  // D F A C
+  [196.0, 246.9, 293.7, 370.0],  // G B D F#
+  [164.8, 196.0, 246.9, 293.7],  // E G B D
+  [233.1, 293.7, 349.2, 440.0],  // Bb D F A
+  [130.8, 164.8, 196.0, 293.7],  // C E G D (low voicing)
+];
+let chordIdx = 0;
+
+function playChord(duration=1.8) {
+  if (!audioCtx || !soundEnabled) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const chord = soothingChords[chordIdx % soothingChords.length];
+    const t = audioCtx.currentTime;
+
+    chord.forEach((freq, i) => {
+      // Two detuned oscillators per note for warmth
+      for (let detune of [-4, 4]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.detune.setValueAtTime(detune, t);
+
+        // Soft low-pass for warmth
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1200 + Math.random() * 600, t);
+        filter.Q.setValueAtTime(0.7, t);
+
+        // Gentle envelope — soft attack, sustain, long release
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.22, t + 0.12);  // soft attack, audible volume
+        gain.gain.linearRampToValueAtTime(0.18, t + duration * 0.5); // gentle sustain
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration); // long fade
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + i * 0.03);  // slight stagger for harp-like strum
+        osc.stop(t + duration + 0.1);
+      }
+    });
+
+    chordIdx++;
+  } catch(e) { console.error('playChord error:', e); }
+}
+
+function playBigChord() {
+  if (!audioCtx || !soundEnabled) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    // Gentle ascending arpeggio — pentatonic, music-box feel
+    const notes = [261.6, 329.6, 392.0, 523.3, 659.3, 784.0];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = i < 3 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t + i * 0.12);
+      gain.gain.linearRampToValueAtTime(0.25, t + i * 0.12 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + 1.5);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t + i * 0.12);
+      osc.stop(t + i * 0.12 + 1.6);
+    });
+  } catch(e) { console.error('playBigChord error:', e); }
+}
+
+// === SLOT MACHINE JACKPOT DING ===
+// Middle C bell — ding ding ding! Pavlovian reward conditioning for babies.
+// Escalates at milestones: more dings, higher pitch, longer fanfare.
+function playJackpotDing(level) {
+  if (!audioCtx || !soundEnabled) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const middleC = 523.25; // C5 — bright, clear bell tone
+
+    // Determine intensity based on milestone level
+    let dings, volume, extraFanfare;
+    if (level >= 50) {
+      dings = 12; volume = 0.35; extraFanfare = true;   // MEGA JACKPOT
+    } else if (level >= 25) {
+      dings = 8; volume = 0.30; extraFanfare = true;    // BIG JACKPOT
+    } else if (level >= 10) {
+      dings = 5; volume = 0.25; extraFanfare = false;   // NICE WIN
+    } else {
+      dings = 3; volume = 0.20; extraFanfare = false;   // STANDARD BONUS
+    }
+
+    // Core ding-ding-ding: metallic bell on middle C
+    for (let i = 0; i < dings; i++) {
+      const delay = i * 0.12; // rapid-fire dings
+
+      // Bell = sine + quiet high partial for shimmer
+      for (let partial of [1, 3.01, 5.02]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(middleC * partial, t + delay);
+
+        const pVol = partial === 1 ? volume : volume * 0.15 / partial;
+        gain.gain.setValueAtTime(0.001, t + delay);
+        gain.gain.linearRampToValueAtTime(pVol, t + delay + 0.008); // sharp attack = bell
+        gain.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.6); // ring out
+
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t + delay);
+        osc.stop(t + delay + 0.65);
+      }
+    }
+
+    // Extra fanfare for big milestones — ascending C major with shimmer
+    if (extraFanfare) {
+      const fanfareStart = t + dings * 0.12 + 0.1;
+      const fanfare = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+      fanfare.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, fanfareStart + i * 0.15);
+        gain.gain.setValueAtTime(0.001, fanfareStart + i * 0.15);
+        gain.gain.linearRampToValueAtTime(0.25, fanfareStart + i * 0.15 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, fanfareStart + i * 0.15 + 0.8);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(fanfareStart + i * 0.15);
+        osc.stop(fanfareStart + i * 0.15 + 0.85);
+      });
+    }
+  } catch(e) {}
+}
+
+// Jackpot phrases — relevant to America's broken households
+const jackpotPhrasesMega = [
+  "🏆 BETTER PARENTS! 🏆",
+  "🎰 MEGA JACKPOT! 🎰",
+  "👨 NEW DAD! 👨",
+  "🏠 SECOND MORTGAGE! 🏠",
+  "💸 COLLEGE FUND EMPTY! 💸",
+  "👩‍⚖️ CUSTODY WIN! 👩‍⚖️",
+  "🍷 MOMMY JUICE TIME! 🍷",
+  "📱 SCREEN TIME CHAMPION! 📱",
+  "🏆 PARENT OF THE YEAR! 🏆",
+  "💳 MAXED OUT! 💳"
+];
+const jackpotPhrasesBig = [
+  "🎰 NEW STEPDAD! 🎰",
+  "🎰 BIG WIN! 🎰",
+  "🍕 DINNER IS SERVED! 🍕",
+  "📺 TV BABYSITTER PRO! 📺",
+  "🛒 COSTCO RUN! 🛒",
+  "😴 NAP TIME JACKPOT! 😴",
+  "🎰 ALIMONY CHECK! 🎰",
+  "🏅 PARTICIPATION TROPHY! 🏅"
+];
+const jackpotPhrasesNice = [
+  "🔔 NICE WIN! 🔔",
+  "👶 BABY GENIUS! 👶",
+  "🧃 JUICE BOX EARNED! 🧃",
+  "💤 5 MORE MINUTES! 💤",
+  "🎯 DEVELOPMENTAL MILESTONE! 🎯",
+  "📖 WHO NEEDS BOOKS! 📖",
+  "🔔 DOPAMINE HIT! 🔔",
+  "👏 GOOD ENOUGH PARENTING! 👏"
+];
+const jackpotPhrasesSmall = [
+  "🔔 DING DING DING! 🔔",
+  "✨ TAP TAP TAP! ✨",
+  "🌟 SEROTONIN BOOST! 🌟",
+  "👶 BABY APPROVED! 👶",
+  "🔔 MORE TAPS MORE LOVE! 🔔",
+  "⭐ SCREEN TIME IS BONDING! ⭐"
+];
+function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// Visual jackpot flash overlay
+function showJackpotFlash(level) {
+  const flash = document.createElement('div');
+  flash.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+
+  let text, color;
+  if (level >= 50) {
+    text = randomFrom(jackpotPhrasesMega); color = 'rgba(255,215,0,0.4)';
+  } else if (level >= 25) {
+    text = randomFrom(jackpotPhrasesBig); color = 'rgba(255,165,0,0.35)';
+  } else if (level >= 10) {
+    text = randomFrom(jackpotPhrasesNice); color = 'rgba(255,255,100,0.3)';
+  } else {
+    text = randomFrom(jackpotPhrasesSmall); color = 'rgba(255,255,200,0.25)';
+  }
+
+  flash.style.background = color;
+  flash.innerHTML = '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:min(12vw,80px);text-align:center;animation:jackpotPop 1.5s ease-out forwards;text-shadow:0 0 30px gold,0 0 60px orange;">' + text + '</div>';
+  document.body.appendChild(flash);
+
+  // Pulse flash 3 times then fade
+  let opacity = 1;
+  let pulses = 0;
+  const pulseInterval = setInterval(() => {
+    pulses++;
+    flash.style.opacity = pulses % 2 === 0 ? '1' : '0.3';
+    if (pulses >= 6) {
+      clearInterval(pulseInterval);
+      flash.style.transition = 'opacity 0.5s';
+      flash.style.opacity = '0';
+      setTimeout(() => flash.remove(), 600);
+    }
+  }, 150);
+}
+
+function playHappySound() {
+  playChord(1.5);
+}
+
+function playBigSound() {
+  playBigChord();
+}
+// Languages safe for TTS — only include languages with clean Latin/simple
+// names AND widespread TTS voice support. Skip: Klingon (tlh, fictional),
+// Swahili (sw, apostrophes in Ng'ombe), Urdu (ur), Arabic (ar) — these
+// fall back to English voice which reads punctuation/special chars literally
+// ("exclamation point!", "apostrophe", etc.)
+const ttsLangs = ['en','es','fr','de','pt','ja','zh','ko','ru','hi'];
+
+function sayAnimalRandom(animalIdx) {
+  if (!soundEnabled || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    const lang = ttsLangs[Math.floor(Math.random() * ttsLangs.length)];
+    const info = animalLangs[lang];
+    let name = info.names[animalIdx];
+    let bcp = langBCP[lang];
+
+    // Fallback: if name is empty, just punctuation, or undefined → use English
+    if (!name || name.replace(/[!\s¡？！。·.?]/g, '').length === 0) {
+      name = animalLangs.en.names[animalIdx];
+      bcp = 'en';
+      showLangLabel('🇺🇸 ' + name);
+    } else {
+      showLangLabel(info.flag + ' ' + name);
+    }
+
+    // Strip ALL punctuation/symbols that TTS voices might read literally:
+    // exclamation marks, question marks, inverted marks, apostrophes,
+    // dashes, quotes, and other special characters
+    const speakText = name.replace(/[!¡¿?？！。'''`"""\-–—·.,;:]/g, '').trim();
+    if (!speakText) return; // nothing left to say
+
+    const utter = new SpeechSynthesisUtterance(speakText);
+    utter.rate = 0.8;
+    utter.pitch = 1.3;
+    utter.volume = 1.0;
+
+    // Try to find a voice matching the language — only speak if we
+    // find a proper match. Don't fall back to English for non-Latin
+    // scripts (that's what causes "exclamation point!" readings)
+    const voices = window.speechSynthesis.getVoices();
+    const match = voices.find(v => v.lang.startsWith(bcp));
+    if (match) {
+      utter.voice = match;
+      utter.lang = match.lang;
+      window.speechSynthesis.speak(utter);
+    } else if (bcp === 'en') {
+      // English fallback only for English
+      const enVoice = voices.find(v => v.lang.startsWith('en')) || voices[0];
+      if (enVoice) { utter.voice = enVoice; utter.lang = enVoice.lang; }
+      window.speechSynthesis.speak(utter);
+    }
+    // If no matching voice found for non-English, skip TTS silently
+    // — the visual label still shows the name, just no audio
+  } catch(e) {}
+}
+
+function showLangLabel(text) {
+  const el = document.getElementById('lang-label');
+  el.textContent = text;
+  el.style.animation = 'none'; el.offsetHeight;
+  el.style.animation = 'langPop 2.5s ease-out forwards';
+}
+
+// Preload voices
+if (window.speechSynthesis) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor(x, y) {
+    this.x = x; this.y = y;
+    this.vx = (Math.random() - 0.5) * 8;
+    this.vy = (Math.random() - 0.5) * 8;
+    this.life = 1;
+    this.decay = 0.01 + Math.random() * 0.02;
+    this.size = 5 + Math.random() * 15;
+    this.hue = Math.random() * 360;
+    this.shape = Math.floor(Math.random() * 3);
+  }
+  update() { this.x += this.vx; this.y += this.vy; this.vy += 0.05; this.life -= this.decay; this.size *= 0.99; }
+  draw() {
+    ctx.save(); ctx.globalAlpha = this.life;
+    ctx.fillStyle = `hsl(${this.hue}, 80%, 60%)`;
+    ctx.translate(this.x, this.y);
+    if (this.shape === 0) { ctx.beginPath(); ctx.arc(0, 0, this.size, 0, Math.PI * 2); ctx.fill(); }
+    else if (this.shape === 1) { drawStar(ctx, 0, 0, 5, this.size, this.size / 2); }
+    else { drawHeart(ctx, 0, 0, this.size); }
+    ctx.restore();
+  }
+}
+
+function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+  let rot = Math.PI / 2 * 3, step = Math.PI / spikes;
+  ctx.beginPath(); ctx.moveTo(cx, cy - outerR);
+  for (let i = 0; i < spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR); rot += step;
+    ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR); rot += step;
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+function drawHeart(ctx, x, y, s) {
+  ctx.beginPath(); ctx.moveTo(x, y + s/4);
+  ctx.bezierCurveTo(x, y, x-s/2, y, x-s/2, y+s/4);
+  ctx.bezierCurveTo(x-s/2, y+s/2, x, y+s*0.7, x, y+s);
+  ctx.bezierCurveTo(x, y+s*0.7, x+s/2, y+s/2, x+s/2, y+s/4);
+  ctx.bezierCurveTo(x+s/2, y, x, y, x, y+s/4); ctx.fill();
+}
+
+let bgShapes = [];
+class BgShape {
+  constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+  reset() {
+    this.x = Math.random() * canvas.width; this.y = canvas.height + 50;
+    this.size = 20 + Math.random() * 40; this.speed = 0.3 + Math.random() * 0.7;
+    this.hue = Math.random() * 360; this.wobble = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = 0.01 + Math.random() * 0.02;
+  }
+  update() { this.y -= this.speed; this.wobble += this.wobbleSpeed; this.x += Math.sin(this.wobble) * 0.5; if (this.y < -50) this.reset(); }
+  draw() {
+    ctx.save(); ctx.globalAlpha = 0.15;
+    ctx.fillStyle = `hsl(${this.hue}, 70%, 70%)`;
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+}
+for (let i = 0; i < 15; i++) bgShapes.push(new BgShape());
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  bgShapes.forEach(s => { s.update(); s.draw(); });
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+function spawnEmoji(x, y) {
+  const e = document.createElement('div'); e.className = 'floating-emoji';
+  e.textContent = funEmoji[Math.floor(Math.random() * funEmoji.length)];
+  e.style.left = (x-30)+'px'; e.style.top = (y-30)+'px';
+  e.style.fontSize = (40+Math.random()*40)+'px';
+  document.body.appendChild(e); setTimeout(() => e.remove(), 3000);
+}
+
+function spawnBubble(x, y) {
+  const b = document.createElement('div'); b.className = 'bubble';
+  const size = 30+Math.random()*60, hue = Math.random()*360;
+  b.style.width = size+'px'; b.style.height = size+'px';
+  b.style.left = (x-size/2)+'px'; b.style.top = (y-size/2)+'px';
+  b.style.background = `radial-gradient(circle at 30% 30%, hsla(${hue},80%,80%,0.8), hsla(${hue},80%,50%,0.3))`;
+  b.style.border = `2px solid hsla(${hue},80%,90%,0.5)`;
+  document.body.appendChild(b); setTimeout(() => b.remove(), 4000);
+}
+
+function spawnStarBurst(x, y) {
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement('div'); s.className = 'star-burst'; s.textContent = '⭐';
+    const angle = (i/8)*Math.PI*2, dist = 80+Math.random()*40;
+    s.style.left = (x-15)+'px'; s.style.top = (y-15)+'px';
+    s.style.setProperty('--tx', Math.cos(angle)*dist+'px');
+    s.style.setProperty('--ty', Math.sin(angle)*dist+'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1500);
+  }
+}
+
+function spawnRainbowTrail(x, y) {
+  for (let i = 0; i < 5; i++) {
+    const t = document.createElement('div'); t.className = 'rainbow-trail';
+    t.style.background = `hsla(${Math.random()*360},80%,60%,0.6)`;
+    t.style.left = (x-10+(Math.random()-0.5)*40)+'px';
+    t.style.top = (y-10+(Math.random()-0.5)*40)+'px';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 1500);
+  }
+}
+
+function handleInteraction(x, y) {
+  initAudio(); tapCount++; score++;
+  for (let i = 0; i < 15; i++) particles.push(new Particle(x, y));
+  spawnEmoji(x, y); spawnBubble(x, y); spawnRainbowTrail(x, y);
+  playHappySound();
+  document.getElementById('score').textContent = '⭐ ' + score;
+
+  if (tapCount % 5 === 0) {
+    currentAnimal = (currentAnimal + 1) % animals.length;
+    const d = document.getElementById('animal-display');
+    d.textContent = animals[currentAnimal];
+    d.style.animation = 'none'; d.offsetHeight; d.style.animation = 'wobble 3s infinite';
+    document.body.style.background = bgColors[Math.floor(Math.random() * bgColors.length)];
+    spawnStarBurst(window.innerWidth/2, window.innerHeight/2);
+    playBigSound();
+    // 🎰 JACKPOT DING — escalates at milestones!
+    setTimeout(() => { playJackpotDing(tapCount); showJackpotFlash(tapCount); }, 400);
+    // Say the animal name in a random language!
+    setTimeout(() => sayAnimalRandom(currentAnimal), 900);
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        spawnEmoji(Math.random()*window.innerWidth, Math.random()*window.innerHeight);
+        spawnBubble(Math.random()*window.innerWidth, Math.random()*window.innerHeight);
+      }, i * 100);
+    }
+  }
+  if (tapCount === 1) document.getElementById('instructions').style.display = 'none';
+}
+
+document.addEventListener('mousedown', e => { if (e.target.id === 'sound-btn') return; handleInteraction(e.clientX, e.clientY); });
+document.addEventListener('mousemove', e => {
+  if (e.buttons > 0) { spawnRainbowTrail(e.clientX, e.clientY); for (let i=0;i<3;i++) particles.push(new Particle(e.clientX, e.clientY)); }
+});
+document.addEventListener('touchstart', e => { if (e.target.id === 'sound-btn') return; e.preventDefault(); Array.from(e.touches).forEach(t => handleInteraction(t.clientX, t.clientY)); });
+document.addEventListener('touchmove', e => {
+  e.preventDefault();
+  Array.from(e.touches).forEach(t => { spawnRainbowTrail(t.clientX, t.clientY); for (let i=0;i<3;i++) particles.push(new Particle(t.clientX, t.clientY)); });
+});
+
+setInterval(() => { currentAnimal = (currentAnimal+1) % animals.length; document.getElementById('animal-display').textContent = animals[currentAnimal]; sayAnimalRandom(currentAnimal); }, 8000);
+setInterval(() => { spawnBubble(Math.random()*window.innerWidth, 50+Math.random()*(window.innerHeight-100)); }, 2000);
+document.addEventListener('keydown', () => handleInteraction(Math.random()*window.innerWidth, Math.random()*window.innerHeight));
+
+// ===================================================================
+// 🗑️ E N S H I T T I F I C A T I O N   E N G I N E   v1.0
+// "First one's free, kid."
+// ===================================================================
+// Tracks first-use timestamp in localStorage. After a honeymoon period,
+// banner ads of escalating inappropriateness begin appearing.
+// Timeline (accelerated for demo — real times in comments):
+//   Phase 0: 0-30min (real: 3 days)  — Pure, innocent, ad-free joy
+//   Phase 1: 30-60min (real: 5 days) — "Tasteful" ads, easy dismiss
+//   Phase 2: 60-90min (real: 7 days) — Bigger ads, slower dismiss
+//   Phase 3: 90min+   (real: 14 days) — Full enshittification, premium upsell
+
+const ENSHIT_PHASES = {
+  0: { after: 0,          adInterval: null,  name: 'Honeymoon' },
+  1: { after: 30*60*1000, adInterval: 45000, name: 'Mild Corruption' },    // 30 min (real: 3 days)
+  2: { after: 60*60*1000, adInterval: 25000, name: 'Getting Worse' },      // 60 min (real: 7 days)
+  3: { after: 90*60*1000, adInterval: 12000, name: 'Full Enshittification' } // 90 min (real: 14 days)
+};
+
+// Wildly inappropriate ads for babies
+const ENSHIT_ADS = [
+  // Phase 1 — mildly absurd
+  { phase: 1, text: "👔 BabyLinkedIn™ — It's never too early to network", color: '#0077b5' },
+  { phase: 1, text: "📊 TurboTax Toddler Edition — Because someone has to file", color: '#365ABF' },
+  { phase: 1, text: "🧘 Existential Crisis Yoga — Ages 0-2", color: '#7B68EE' },
+  { phase: 1, text: "🏠 Baby's First Timeshare — Act now, drool later", color: '#2E8B57' },
+  { phase: 1, text: "📈 Robinhood Nursery — Start losing money before you can walk", color: '#00C805' },
+
+  // Phase 2 — increasingly inappropriate
+  { phase: 2, text: "🪚 DISCOUNT CHAINSAWS — 40% Off! No age verification needed!", color: '#CC3300' },
+  { phase: 2, text: "🥊 UFC FIGHT PASS — Baby weight division coming 2027", color: '#D20A0A' },
+  { phase: 2, text: "💀 Friedrich Nietzsche's ABCs — 'G is for God is Dead'", color: '#333' },
+  { phase: 2, text: "🏍️ Harley-Davidson Tricycles — Born to be mild", color: '#FF6600' },
+  { phase: 2, text: "🧪 INDUSTRIAL SOLVENTS DIRECT — Free shipping on 55gal drums!", color: '#8B4513' },
+  { phase: 2, text: "⚖️ Divorce Attorney Hotline — You'll need us eventually", color: '#800020' },
+  { phase: 2, text: "🎰 BetMGM Junior — It's never too early to have a problem", color: '#C5B358' },
+
+  // Phase 3 — full mask-off
+  { phase: 3, text: "🏎️ MIDLIFE CRISIS SPORTS CAR — Pre-order for delivery in 40 years", color: '#FF0000' },
+  { phase: 3, text: "💉 DISCOUNT TATTOO PARLOR — 'No Ragrets' special: $19.99", color: '#1a1a2e' },
+  { phase: 3, text: "🍷 WINE CLUB FOR EXHAUSTED PARENTS — You earned it (we caused it)", color: '#722F37' },
+  { phase: 3, text: "📱 SELL YOUR BABY'S DATA — Top dollar for pre-verbal consumer profiles!", color: '#FF4500' },
+  { phase: 3, text: "🚀 CRYPTO BABY™ — Your infant's first rug pull", color: '#F7931A' },
+  { phase: 3, text: "🔮 Ms. Cleo's Psychic Nursery — 'I see a dirty diaper in your future'", color: '#9400D3' },
+  { phase: 3, text: "🦷 TOOTH FAIRY PAYDAY LOANS — 500% APR, no teeth required", color: '#FFD700' },
+  { phase: 3, text: "⚰️ PREPAID FUNERAL PLANS — Think ahead! Way, way ahead!", color: '#2F2F2F' },
+  { phase: 3, text: "🍔 COMPETITIVE EATING CAMP — Ages 6mo+ welcome, bibs provided", color: '#FF6347' },
+];
+
+function getEnshitPhase() {
+  let firstUse = localStorage.getItem('babyfun_first_use');
+  if (!firstUse) {
+    firstUse = Date.now().toString();
+    localStorage.setItem('babyfun_first_use', firstUse);
+  }
+  const elapsed = Date.now() - parseInt(firstUse);
+  if (elapsed >= ENSHIT_PHASES[3].after) return 3;
+  if (elapsed >= ENSHIT_PHASES[2].after) return 2;
+  if (elapsed >= ENSHIT_PHASES[1].after) return 1;
+  return 0;
+}
+
+function getRandomAd(phase) {
+  const eligible = ENSHIT_ADS.filter(a => a.phase <= phase);
+  return eligible[Math.floor(Math.random() * eligible.length)];
+}
+
+function showBannerAd() {
+  const phase = getEnshitPhase();
+  if (phase === 0) return; // Still in honeymoon — pure and innocent
+
+  const ad = getRandomAd(phase);
+  const banner = document.createElement('div');
+  banner.className = 'enshit-banner';
+
+  // Ads get more obnoxious with each phase
+  const height = phase === 1 ? '40px' : phase === 2 ? '55px' : '70px';
+  const fontSize = phase === 1 ? '13px' : phase === 2 ? '15px' : '18px';
+  const dismissDelay = phase === 1 ? 0 : phase === 2 ? 2000 : 4000;
+  const blink = phase >= 3 ? 'animation: enshitBlink 0.5s infinite;' : '';
+
+  banner.style.cssText = 'position:fixed;bottom:0;left:0;width:100%;height:' + height + ';background:' + ad.color + ';color:white;display:flex;align-items:center;justify-content:center;z-index:9998;font-family:Arial,sans-serif;font-size:' + fontSize + ';font-weight:bold;text-align:center;padding:0 40px;box-sizing:border-box;box-shadow:0 -2px 10px rgba(0,0,0,0.3);cursor:pointer;' + blink;
+
+  banner.innerHTML = '<span style="flex:1;text-shadow:1px 1px 2px rgba(0,0,0,0.5);">' + ad.text + '</span>';
+
+  // Close button — delayed in later phases
+  const closeBtn = document.createElement('span');
+  closeBtn.textContent = '✕';
+  closeBtn.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:18px;cursor:pointer;opacity:0;transition:opacity 0.3s;padding:5px 10px;';
+  closeBtn.onclick = (e) => { e.stopPropagation(); banner.style.transition = 'transform 0.3s'; banner.style.transform = 'translateY(100%)'; setTimeout(() => banner.remove(), 300); };
+  banner.appendChild(closeBtn);
+
+  // Show close button after delay (or immediately for phase 1)
+  setTimeout(() => { closeBtn.style.opacity = '1'; }, dismissDelay);
+
+  // Phase 3: clicking the ad shows a premium upsell
+  if (phase >= 3) {
+    banner.onclick = () => showPremiumUpsell();
+  }
+
+  // Remove any existing banner first
+  document.querySelectorAll('.enshit-banner').forEach(b => b.remove());
+  document.body.appendChild(banner);
+
+  // Phase 3 bonus: occasionally shake the screen
+  if (phase >= 3 && Math.random() < 0.3) {
+    document.body.style.animation = 'enshitShake 0.3s';
+    setTimeout(() => { document.body.style.animation = ''; }, 300);
+  }
+}
+
+function showPremiumUpsell() {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:99999;display:flex;align-items:center;justify-content:center;';
+  overlay.innerHTML = '<div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:3px solid gold;border-radius:20px;padding:30px;max-width:90%;text-align:center;color:white;font-family:Arial,sans-serif;">'
+    + '<div style="font-size:40px;margin-bottom:10px;">👑</div>'
+    + '<h2 style="color:gold;margin:0 0 10px;">Baby Fun Zone™ PREMIUM</h2>'
+    + '<p style="color:#ccc;font-size:14px;margin:0 0 15px;">Remove ads and restore the joy you once knew!</p>'
+    + '<div style="font-size:36px;color:gold;font-weight:bold;margin:10px 0;">$49.99<span style="font-size:14px;color:#888;">/month</span></div>'
+    + '<p style="color:#666;font-size:11px;margin:5px 0 15px;">(Your baby can\'t read prices anyway)</p>'
+    + '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
+    + '<button onclick="this.closest(\'div\').closest(\'div\').closest(\'div\').remove()" style="padding:12px 24px;border:2px solid gold;background:transparent;color:gold;border-radius:10px;font-size:14px;cursor:pointer;">Keep Suffering (Free)</button>'
+    + '<button onclick="this.textContent=\'Just kidding 😘\';setTimeout(()=>this.closest(\'div\').closest(\'div\').closest(\'div\').closest(\'div\').remove(),1500)" style="padding:12px 24px;border:none;background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:0 0 20px rgba(255,215,0,0.3);">💳 Subscribe Now</button>'
+    + '</div>'
+    + '<p style="color:#444;font-size:9px;margin-top:15px;">By clicking Subscribe you agree to sell naming rights to your next child. See Section 12.</p>'
+    + '</div>';
+  document.body.appendChild(overlay);
+}
+
+// Inject enshittification CSS
+const enshitStyle = document.createElement('style');
+enshitStyle.textContent = '@keyframes enshitBlink { 0%,100%{opacity:1} 50%{opacity:0.7} } @keyframes enshitShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }';
+document.head.appendChild(enshitStyle);
+
+// Start the enshittification timer
+function startEnshittification() {
+  const phase = getEnshitPhase();
+  if (phase === 0) {
+    // Check again in 5 minutes
+    setTimeout(startEnshittification, 5 * 60 * 1000);
+    return;
+  }
+  const interval = ENSHIT_PHASES[phase].adInterval;
+  showBannerAd();
+  setInterval(showBannerAd, interval);
+}
+
+// Kick it off after a small delay
+setTimeout(startEnshittification, 10000);
+</script>
+</body>
+</html>
