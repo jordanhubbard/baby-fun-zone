@@ -527,48 +527,76 @@ function playJackpotDing(level) {
   } catch(e) {}
 }
 
-// Jackpot phrases — relevant to America's broken households
-const jackpotPhrasesMega = [
-  "🏆 BETTER PARENTS! 🏆",
-  "🎰 MEGA JACKPOT! 🎰",
-  "👨 NEW DAD! 👨",
-  "🏠 SECOND MORTGAGE! 🏠",
-  "💸 COLLEGE FUND EMPTY! 💸",
-  "👩‍⚖️ CUSTODY WIN! 👩‍⚖️",
-  "🍷 MOMMY JUICE TIME! 🍷",
-  "📱 SCREEN TIME CHAMPION! 📱",
-  "🏆 PARENT OF THE YEAR! 🏆",
-  "💳 MAXED OUT! 💳"
-];
-const jackpotPhrasesBig = [
-  "🎰 NEW STEPDAD! 🎰",
-  "🎰 BIG WIN! 🎰",
-  "🍕 DINNER IS SERVED! 🍕",
-  "📺 TV BABYSITTER PRO! 📺",
-  "🛒 COSTCO RUN! 🛒",
-  "😴 NAP TIME JACKPOT! 😴",
-  "🎰 ALIMONY CHECK! 🎰",
-  "🏅 PARTICIPATION TROPHY! 🏅"
-];
-const jackpotPhrasesNice = [
-  "🔔 NICE WIN! 🔔",
-  "👶 BABY GENIUS! 👶",
-  "🧃 JUICE BOX EARNED! 🧃",
-  "💤 5 MORE MINUTES! 💤",
-  "🎯 DEVELOPMENTAL MILESTONE! 🎯",
-  "📖 WHO NEEDS BOOKS! 📖",
-  "🔔 DOPAMINE HIT! 🔔",
-  "👏 GOOD ENOUGH PARENTING! 👏"
-];
-const jackpotPhrasesSmall = [
-  "🔔 DING DING DING! 🔔",
-  "✨ TAP TAP TAP! ✨",
-  "🌟 SEROTONIN BOOST! 🌟",
-  "👶 BABY APPROVED! 👶",
-  "🔔 MORE TAPS MORE LOVE! 🔔",
-  "⭐ SCREEN TIME IS BONDING! ⭐"
-];
+// Jackpot phrases — relevant to America's broken households.
+// Instead of a short fixed list (which gets repetitive fast), each tier
+// is a vocabulary of noun-phrase "subjects" plus a set of wrapper
+// templates. Every subject already reads as a complete exclamation on
+// its own, so any subject × any template stays grammatical — the
+// combinatorics just multiply the variety (dozens of unique lines per
+// tier instead of a handful).
+const awardBanks = {
+  mega: {
+    emojis: ['🏆','🎰','💎','👑','🎉','💰'],
+    subjects: [
+      'BETTER PARENTS','MEGA JACKPOT','NEW DAD','NEW MOM','SECOND MORTGAGE',
+      'COLLEGE FUND EMPTY','CUSTODY WIN','MOMMY JUICE TIME','SCREEN TIME CHAMPION',
+      'PARENT OF THE YEAR','MAXED OUT CREDIT CARD','THERAPY FUND ACTIVATED',
+      'GENERATIONAL WEALTH','RETIREMENT POSTPONED','SLEEP: A DISTANT MEMORY',
+      "GRANDMA'S APPROVAL", 'THE GOOD SILVERWARE', 'A SECOND CHILDHOOD'
+    ],
+    templates: [
+      s => `${s}!`, s => `MEGA ${s}!`, s => `${s} UNLOCKED!`,
+      s => `JACKPOT — ${s}!`, s => `${s} ACHIEVED!`, s => `BREAKING: ${s}!`
+    ]
+  },
+  big: {
+    emojis: ['🎰','🏅','🎊','🍾'],
+    subjects: [
+      'NEW STEPDAD','BIG WIN','DINNER IS SERVED','TV BABYSITTER PRO','COSTCO RUN',
+      'NAP TIME JACKPOT','ALIMONY CHECK','PARTICIPATION TROPHY',
+      'SECOND HELPING OF SCREEN TIME','FAMILY GAME NIGHT (CANCELLED)',
+      "PEDIATRICIAN'S RAISED EYEBROW", 'SIPPY CUP REFILL',
+      'BEDTIME NEGOTIATION WIN', 'CARPOOL CHAMPION', 'GROCERY RUN SURVIVED'
+    ],
+    templates: [
+      s => `${s}!`, s => `BIG ${s}!`, s => `${s} UNLOCKED!`,
+      s => `WINNER — ${s}!`, s => `${s} EARNED!`
+    ]
+  },
+  nice: {
+    emojis: ['🔔','👶','🎯','🧃','⭐'],
+    subjects: [
+      'NICE WIN','BABY GENIUS','JUICE BOX EARNED','5 MORE MINUTES',
+      'DEVELOPMENTAL MILESTONE','WHO NEEDS BOOKS','DOPAMINE HIT',
+      'GOOD ENOUGH PARENTING','SNACK BREAK EARNED','NAP TIME POSTPONED',
+      'TODDLER MOMENTUM','SCREEN TIME EXTENSION','BONUS GIGGLES',
+      'STICKER CHART ENERGY'
+    ],
+    templates: [
+      s => `${s}!`, s => `NICE — ${s}!`, s => `${s} UNLOCKED!`, s => `${s} EARNED!`
+    ]
+  },
+  small: {
+    emojis: ['🔔','✨','🌟','👶','⭐','💫'],
+    subjects: [
+      'DING DING DING','TAP TAP TAP','SEROTONIN BOOST','BABY APPROVED',
+      'MORE TAPS MORE LOVE','SCREEN TIME IS BONDING','FIVE MORE SECONDS OF QUIET',
+      'ONE (1) DOPAMINE UNIT','TINY WIN','BABY GENIUS (PROBABLY)',
+      'BUTTON MASHING MASTERY', "BEGINNER'S LUCK", "BABY'S FIRST TAP",
+      'BONUS SEROTONIN'
+    ],
+    templates: [s => `${s}!`, s => `${s} UNLOCKED!`, s => `${s} EARNED!`]
+  }
+};
+
 function randomFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generateAwardPhrase(tier) {
+  const bank = awardBanks[tier];
+  const emoji = randomFrom(bank.emojis);
+  const line = randomFrom(bank.templates)(randomFrom(bank.subjects));
+  return `${emoji} ${line} ${emoji}`;
+}
 
 // Visual jackpot flash overlay
 function showJackpotFlash(level) {
@@ -577,13 +605,13 @@ function showJackpotFlash(level) {
 
   let text, color;
   if (level >= 50) {
-    text = randomFrom(jackpotPhrasesMega); color = 'rgba(255,215,0,0.4)';
+    text = generateAwardPhrase('mega'); color = 'rgba(255,215,0,0.4)';
   } else if (level >= 25) {
-    text = randomFrom(jackpotPhrasesBig); color = 'rgba(255,165,0,0.35)';
+    text = generateAwardPhrase('big'); color = 'rgba(255,165,0,0.35)';
   } else if (level >= 10) {
-    text = randomFrom(jackpotPhrasesNice); color = 'rgba(255,255,100,0.3)';
+    text = generateAwardPhrase('nice'); color = 'rgba(255,255,100,0.3)';
   } else {
-    text = randomFrom(jackpotPhrasesSmall); color = 'rgba(255,255,200,0.25)';
+    text = generateAwardPhrase('small'); color = 'rgba(255,255,200,0.25)';
   }
 
   flash.style.background = color;
