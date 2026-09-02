@@ -177,6 +177,17 @@ body {
   70% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
   100% { opacity: 0; transform: translate(-50%,-50%) scale(1.5); }
 }
+@keyframes chaosHue {
+  0% { filter: hue-rotate(0deg) saturate(1); }
+  50% { filter: hue-rotate(360deg) saturate(2.5); }
+  100% { filter: hue-rotate(720deg) saturate(1); }
+}
+@keyframes chaosSpin {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(0.2) rotate(0deg); }
+  20% { opacity: 1; transform: translate(-50%,-50%) scale(1.4) rotate(180deg); }
+  50% { transform: translate(-50%,-50%) scale(1) rotate(540deg); opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(2) rotate(1080deg); }
+}
 /* === DISCLAIMER OVERLAY === */
 #disclaimer-overlay {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -594,12 +605,119 @@ function showJackpotFlash(level) {
   }, 150);
 }
 
+// === CHAOS MOMENTS ===
+// A rare, deliberately unhinged over-the-top event — this whole app is a
+// parody of every over-stimulating "educational" baby app ever shipped,
+// so every so often it should just go completely feral for a couple seconds.
+const chaosPhrases = [
+  "🧠 SYNAPSES: MAXIMUM! 🧠",
+  "🎓 BABY EINSTEIN WHO?! 🎓",
+  "🚀 IQ +500!!! 🚀",
+  "⚡ NEURAL PATHWAYS UNLOCKED ⚡",
+  "🌈 REALITY.EXE HAS STOPPED 🌈",
+  "🦄 UNICORN OVERDRIVE ENGAGED 🦄",
+  "🍼 TODDLER APOTHEOSIS 🍼",
+  "🎪 THE CIRCUS IS NOW INSIDE YOUR HOUSE 🎪",
+  "👑 BABY HAS ASCENDED 👑",
+  "💥 MAXIMUM ENRICHMENT ACHIEVED 💥",
+  "🛸 ABDUCTED BY FUN 🛸",
+  "🎻 MOZART IS SWEATING 🎻"
+];
+let lastChaosTime = 0;
+const CHAOS_COOLDOWN_MS = 20000;
+const CHAOS_CHANCE = 0.035;
+
+function maybeTriggerChaos() {
+  if (tapCount < 4) return;
+  const now = Date.now();
+  if (now - lastChaosTime < CHAOS_COOLDOWN_MS) return;
+  if (Math.random() > CHAOS_CHANCE) return;
+  lastChaosTime = now;
+  triggerChaosMoment();
+}
+
+function triggerChaosMoment() {
+  // Screen-wide psychedelic hue swirl
+  document.body.style.animation = 'chaosHue 2s linear';
+  setTimeout(() => { document.body.style.animation = ''; }, 2000);
+
+  // Swirl bursts scattered across the whole screen
+  for (let i = 0; i < 6; i++) {
+    setTimeout(() => {
+      spawnSwirl(Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+      spawnEmoji(Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+    }, i * 120);
+  }
+
+  // Giant spinning phrase, dead center
+  const el = document.createElement('div');
+  el.textContent = randomFrom(chaosPhrases);
+  el.style.cssText = 'position:fixed;top:50%;left:50%;z-index:99998;font-size:min(14vw,90px);text-align:center;pointer-events:none;text-shadow:0 0 30px magenta,0 0 60px cyan;animation:chaosSpin 2.2s ease-out forwards;';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2300);
+
+  if (soundEnabled) {
+    playJackpotDing(50);
+    setTimeout(playBigChord, 300);
+  }
+}
+
 function playHappySound() {
   playChord(1.5);
 }
 
 function playBigSound() {
   playBigChord();
+}
+
+// === RANDOM MELODIC PHRASES ===
+// Short wandering tunes built strictly from major-pentatonic scale
+// degrees (so every note is consonant with the others, no wrong notes
+// possible), over a randomly chosen baby-friendly root. Length, tempo,
+// and start offset are all randomized so it never feels mechanical, and
+// a cooldown + low trigger chance keeps it occasional rather than constant.
+const melodyRoots = [261.63, 293.66, 349.23, 392.00, 440.00]; // C D F G A
+const majorPentatonic = [0, 2, 4, 7, 9]; // semitone offsets — always consonant together
+let lastMelodyTime = 0;
+const MELODY_COOLDOWN_MS = 7000;
+const MELODY_CHANCE = 0.22;
+
+function maybePlayMelody() {
+  const now = Date.now();
+  if (now - lastMelodyTime < MELODY_COOLDOWN_MS) return;
+  if (Math.random() > MELODY_CHANCE) return;
+  lastMelodyTime = now;
+  playRandomMelody();
+}
+
+function playRandomMelody() {
+  if (!audioCtx || !soundEnabled) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const root = melodyRoots[Math.floor(Math.random() * melodyRoots.length)];
+    const noteCount = 4 + Math.floor(Math.random() * 6); // 4-9 notes
+    const noteGap = 0.20 + Math.random() * 0.16; // seconds between note starts
+    let t = audioCtx.currentTime + Math.random() * 1.2; // randomized start offset
+
+    for (let i = 0; i < noteCount; i++) {
+      const octave = Math.random() < 0.6 ? 1 : 2;
+      const degree = majorPentatonic[Math.floor(Math.random() * majorPentatonic.length)];
+      const freq = root * Math.pow(2, octave - 1) * Math.pow(2, degree / 12);
+      const dur = noteGap * (0.9 + Math.random() * 0.7); // randomized note length
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.16, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + dur + 0.05);
+
+      t += noteGap;
+    }
+  } catch(e) {}
 }
 // Languages safe for TTS — only include languages with clean Latin/simple
 // names AND widespread TTS voice support. Skip: Klingon (tlh, fictional),
@@ -738,11 +856,53 @@ class BgShape {
 }
 for (let i = 0; i < 15; i++) bgShapes.push(new BgShape());
 
+// Bright swirling spiral particles — orbit outward from a point, color
+// cycling with radius, for extra enchantment beyond the plain confetti.
+class SwirlParticle {
+  constructor(x, y, angle) {
+    this.cx = x; this.cy = y;
+    this.angle = angle;
+    this.radius = 4;
+    this.radiusSpeed = 1.2 + Math.random() * 2.2;
+    this.angleSpeed = (0.12 + Math.random() * 0.14) * (Math.random() < 0.5 ? 1 : -1);
+    this.life = 1;
+    this.decay = 0.007 + Math.random() * 0.009;
+    this.size = 4 + Math.random() * 7;
+    this.hueBase = Math.random() * 360;
+  }
+  update() { this.angle += this.angleSpeed; this.radius += this.radiusSpeed; this.life -= this.decay; }
+  draw() {
+    const x = this.cx + Math.cos(this.angle) * this.radius;
+    const y = this.cy + Math.sin(this.angle) * this.radius * 0.8;
+    ctx.save();
+    ctx.globalAlpha = Math.max(this.life, 0);
+    const hue = (this.hueBase + this.radius * 4) % 360;
+    ctx.fillStyle = `hsl(${hue}, 100%, 65%)`;
+    ctx.shadowColor = `hsl(${hue}, 100%, 70%)`;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(this.size * this.life, 0), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+let swirlParticles = [];
+function spawnSwirl(x, y) {
+  const arms = 3, perArm = 6;
+  for (let a = 0; a < arms; a++) {
+    for (let i = 0; i < perArm; i++) {
+      swirlParticles.push(new SwirlParticle(x, y, (a / arms) * Math.PI * 2 + i * 0.35));
+    }
+  }
+}
+
 function animate() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   bgShapes.forEach(s => { s.update(); s.draw(); });
   particles = particles.filter(p => p.life > 0);
   particles.forEach(p => { p.update(); p.draw(); });
+  swirlParticles = swirlParticles.filter(p => p.life > 0);
+  swirlParticles.forEach(p => { p.update(); p.draw(); });
   requestAnimationFrame(animate);
 }
 animate();
@@ -790,7 +950,11 @@ function handleInteraction(x, y) {
   initAudio(); tapCount++; score++;
   for (let i = 0; i < 15; i++) particles.push(new Particle(x, y));
   spawnEmoji(x, y); spawnBubble(x, y); spawnRainbowTrail(x, y);
+  spawnSwirl(x, y);
   playHappySound();
+  maybePlayMelody();
+  checkEnshitProgress();
+  maybeTriggerChaos();
   document.getElementById('score').textContent = '⭐ ' + score;
 
   if (tapCount % 5 === 0) {
@@ -800,6 +964,8 @@ function handleInteraction(x, y) {
     d.style.animation = 'none'; d.offsetHeight; d.style.animation = 'wobble 3s infinite';
     document.body.style.background = bgColors[Math.floor(Math.random() * bgColors.length)];
     spawnStarBurst(window.innerWidth/2, window.innerHeight/2);
+    spawnSwirl(window.innerWidth/2, window.innerHeight/2);
+    spawnSwirl(window.innerWidth/2, window.innerHeight/2);
     playBigSound();
     // 🎰 JACKPOT DING — escalates at milestones!
     setTimeout(() => { playJackpotDing(tapCount); showJackpotFlash(tapCount); }, 400);
@@ -833,19 +999,19 @@ document.addEventListener('keydown', () => handleInteraction(Math.random()*windo
 // 🗑️ E N S H I T T I F I C A T I O N   E N G I N E   v1.0
 // "First one's free, kid."
 // ===================================================================
-// Tracks first-use timestamp in localStorage. After a honeymoon period,
-// banner ads of escalating inappropriateness begin appearing.
-// Timeline (accelerated for demo — real times in comments):
-//   Phase 0: 0-30min (real: 3 days)  — Pure, innocent, ad-free joy
-//   Phase 1: 30-60min (real: 5 days) — "Tasteful" ads, easy dismiss
-//   Phase 2: 60-90min (real: 7 days) — Bigger ads, slower dismiss
-//   Phase 3: 90min+   (real: 14 days) — Full enshittification, premium upsell
+// Tracks cumulative taps. After a honeymoon period of taps, banner ads
+// of escalating inappropriateness begin appearing.
+// Timeline (tap-based, so it's actually observable in a play session):
+//   Phase 0: 0-29 taps    — Pure, innocent, ad-free joy
+//   Phase 1: 30-79 taps   — "Tasteful" ads, easy dismiss
+//   Phase 2: 80-199 taps  — Bigger ads, slower dismiss
+//   Phase 3: 200+ taps    — Full enshittification, premium upsell
 
 const ENSHIT_PHASES = {
-  0: { after: 0,          adInterval: null,  name: 'Honeymoon' },
-  1: { after: 30*60*1000, adInterval: 45000, name: 'Mild Corruption' },    // 30 min (real: 3 days)
-  2: { after: 60*60*1000, adInterval: 25000, name: 'Getting Worse' },      // 60 min (real: 7 days)
-  3: { after: 90*60*1000, adInterval: 12000, name: 'Full Enshittification' } // 90 min (real: 14 days)
+  0: { after: 0,   adInterval: null,  name: 'Honeymoon' },
+  1: { after: 30,  adInterval: 45000, name: 'Mild Corruption' },
+  2: { after: 80,  adInterval: 25000, name: 'Getting Worse' },
+  3: { after: 200, adInterval: 12000, name: 'Full Enshittification' }
 };
 
 // Wildly inappropriate ads for babies
@@ -879,15 +1045,9 @@ const ENSHIT_ADS = [
 ];
 
 function getEnshitPhase() {
-  let firstUse = localStorage.getItem('babyfun_first_use');
-  if (!firstUse) {
-    firstUse = Date.now().toString();
-    localStorage.setItem('babyfun_first_use', firstUse);
-  }
-  const elapsed = Date.now() - parseInt(firstUse);
-  if (elapsed >= ENSHIT_PHASES[3].after) return 3;
-  if (elapsed >= ENSHIT_PHASES[2].after) return 2;
-  if (elapsed >= ENSHIT_PHASES[1].after) return 1;
+  if (tapCount >= ENSHIT_PHASES[3].after) return 3;
+  if (tapCount >= ENSHIT_PHASES[2].after) return 2;
+  if (tapCount >= ENSHIT_PHASES[1].after) return 1;
   return 0;
 }
 
@@ -963,21 +1123,19 @@ const enshitStyle = document.createElement('style');
 enshitStyle.textContent = '@keyframes enshitBlink { 0%,100%{opacity:1} 50%{opacity:0.7} } @keyframes enshitShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }';
 document.head.appendChild(enshitStyle);
 
-// Start the enshittification timer
-function startEnshittification() {
+// Re-evaluated on every tap — advances the moment tapCount crosses a
+// phase threshold, and (re)starts the ad-spam interval for that phase.
+let currentEnshitPhase = 0;
+let enshitAdTimer = null;
+function checkEnshitProgress() {
   const phase = getEnshitPhase();
-  if (phase === 0) {
-    // Check again in 5 minutes
-    setTimeout(startEnshittification, 5 * 60 * 1000);
-    return;
-  }
-  const interval = ENSHIT_PHASES[phase].adInterval;
+  if (phase === currentEnshitPhase) return;
+  currentEnshitPhase = phase;
+  if (enshitAdTimer) { clearInterval(enshitAdTimer); enshitAdTimer = null; }
+  if (phase === 0) return;
   showBannerAd();
-  setInterval(showBannerAd, interval);
+  enshitAdTimer = setInterval(showBannerAd, ENSHIT_PHASES[phase].adInterval);
 }
-
-// Kick it off after a small delay
-setTimeout(startEnshittification, 10000);
 </script>
 </body>
 </html>
